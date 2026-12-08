@@ -107,9 +107,9 @@
 
   /* ═══ 3. SOLD OUT → "tell me when it's back ♡" ═══ */
 
-  /* what vinoshipper has right now: { id: inventory }. a product missing from
-     the live feed is not for sale. if the feed can't be read, nothing is
-     treated as sold out: we never hide a buy button on a guess. */
+  /* what vinoshipper has right now: { id: inventory }, live products only.
+     if the feed can't be read, nothing is treated as sold out: we never hide
+     a buy button on a guess. */
   var feed = null;
   function stock() {
     if (!feed) {
@@ -129,12 +129,17 @@
   /* ?soldout=1 previews the sold-out box on any page, for checking the design */
   var PREVIEW = /[?&]soldout=1\b/.test(location.search);
 
-  /* resolves true when vsId has fewer than `min` units left */
-  function isSoldOut(vsId, min) {
+  /* resolves true when vsId has fewer than `min` units left.
+     a product missing from the live feed counts as sold out only when the
+     page says so (ifMissing). the merch is hidden on vinoshipper but still
+     has stock, and klaviyo only sends back-in-stock emails when stock goes
+     from zero to more, so a promise made for it would never be kept. */
+  function isSoldOut(vsId, min, ifMissing) {
     if (PREVIEW) return Promise.resolve(true);
     return stock().then(function (m) {
       if (!m) return false;
-      return !(vsId in m) || m[vsId] < (min || 1);
+      if (!(vsId in m)) return !!ifMissing;
+      return m[vsId] < (min || 1);
     });
   }
 
@@ -240,7 +245,7 @@
       box.hidden = !out;
       if (opts.onChange) opts.onChange(out);
     }
-    return isSoldOut(opts.id, opts.min).then(set);
+    return isSoldOut(opts.id, opts.min, opts.ifMissing).then(set);
   }
 
   window.mmKlaviyo = {

@@ -3031,7 +3031,7 @@ const VS_IDS = { fourpack: 185926, case: 200144 };
 function soldOutCheck(id) {
   (window.mmKQ = window.mmKQ || []).push(function (K) {
     K.soldOut({
-      id: VS_IDS[id], min: VARIANTS[id].min,
+      id: VS_IDS[id], min: VARIANTS[id].min, ifMissing: true,   // our own spritz: gone from the feed = can't be bought
       name: id === 'case' ? 'the case' : 'the pair box set',
       after: '.mmw-addrow', look: 'shop',
       hide: ['.mmw-addrow', '.buy-row', '#mExpress', '.mmw-express', '#buybar', '#mmwProgress']
