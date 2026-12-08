@@ -105,6 +105,19 @@ body::after{content:'';position:fixed;inset:0;background:rgba(255,255,255,.5);po
   background:linear-gradient(#2b0f22,#5a1e3a);border:2px outset #e8a;color:#fff;font:600 8px/1.1 'Pixelify Sans',monospace;letter-spacing:.04em;text-decoration:none !important}
 .badge em{font-style:normal;color:#ffd6ec;font-size:11px}
 
+/* ═══ LETTERS FROM NAPA: the email line beside the hit counter ═══
+   optional, never in the way of coming inside */
+.letters{display:inline-flex;align-items:center;gap:6px;margin-left:14px;font-family:'Pixelify Sans',monospace;font-size:12px;color:#8a1a4a;vertical-align:middle}
+.letters input{width:170px;height:20px;padding:0 6px;border:2px inset #e8a;background:#fff;font:12px 'Pixelify Sans',monospace;color:#34212b;outline:none;cursor:text}
+.letters input:focus{border-color:#d371a1;box-shadow:0 0 0 2px #fce5f7}
+.letters input::placeholder{color:#c99ab3}
+.letters button{height:20px;padding:0 8px;border:2px outset #e8a;background:linear-gradient(#5a1e3a,#2b0f22);color:#ffd6ec;font:600 11px 'Pixelify Sans',monospace;letter-spacing:.04em}
+.letters button:active{border-style:inset}
+.letters button[disabled]{opacity:.6}
+.letters-msg{font-family:'IM Fell English',serif;font-style:italic;font-size:13px;color:#b75d83;margin-left:4px}
+.letters-msg:empty{display:none}
+.letters.done input,.letters.done button,.letters.done .letters-ask{display:none}
+
 /* ═══ FIRST VISIT ONLY: the loading flash, under a second ═══ */
 .loader{display:none}
 html.first-visit .loader{display:flex;position:fixed;inset:0;z-index:10001;align-items:center;justify-content:center;background:#fdf0f6;animation:loaderOut .2s ease .75s forwards}
@@ -163,6 +176,7 @@ body.lift .curtain,body.lift .backdrop,body.lift::after{transform:translateY(-11
 }
 </style>
 <script src="/js/tracking.js" defer></script>
+<script src="/js/klaviyo.js" defer></script>
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"></div>
@@ -291,6 +305,12 @@ body.lift .curtain,body.lift .backdrop,body.lift::after{transform:translateY(-11
 
 <footer class="foot">
   <div class="counter" aria-label="visitor counter">you are visitor <span class="odo" id="odo" aria-hidden="true"></span></div>
+  <form class="letters" id="letters" novalidate>
+    <label class="letters-ask" for="lettersEmail">♡ letters from napa?</label>
+    <input id="lettersEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="your email">
+    <button type="submit">send</button>
+    <span class="letters-msg" id="lettersMsg" role="status" aria-live="polite"></span>
+  </form>
   <div>© Maison Maxine 2026 · made with love in napa · best viewed on a pink iBook · <a href="privacy.html">privacy</a> · <a href="https://ig.me/m/maisonmaxine.world" target="_blank" rel="noopener">contact</a><span class="badge" aria-hidden="true">Maison Maxine <em>NOW!</em></span></div>
 </footer>
 
@@ -327,6 +347,22 @@ body.lift .curtain,body.lift .backdrop,body.lift::after{transform:translateY(-11
     if(e.key!=='Enter')return;
     if(e.target&&e.target.closest&&e.target.closest('a:not(#enter),button,input'))return;
     e.preventDefault();enter();
+  });
+
+  /* letters from napa: the optional email, straight to klaviyo (js/klaviyo.js),
+     quietly, no new tab. it never blocks coming inside. */
+  var lf=document.getElementById('letters'), le=document.getElementById('lettersEmail'), lm=document.getElementById('lettersMsg');
+  lf.addEventListener('submit',function(e){
+    e.preventDefault();
+    var val=le.value.trim(), b=lf.querySelector('button');
+    if(!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(val)){lm.textContent='hmm, that email looks off. try again?';le.focus();return;}
+    b.disabled=true;lm.textContent='';
+    (window.mmKQ=window.mmKQ||[]).push(function(K){
+      K.subscribe(val,'homepage').then(function(ok){
+        if(ok){lf.classList.add('done');lm.textContent='got it ♡ see you in your inbox';T('EmailSubmitted');}
+        else{b.disabled=false;lm.textContent='that didn\u2019t go through. one more try?';}
+      });
+    });
   });
 
   /* the hit counter: a fake number that only goes up */

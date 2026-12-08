@@ -387,6 +387,7 @@ body::before{
 }
 </style>
 <script src="/js/tracking.js" defer></script>
+<script src="/js/klaviyo.js" defer></script>
 <link rel="stylesheet" href="css/square.css">
 <link rel="stylesheet" href="css/wordmark-1999.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" media="(min-width:769px)">
@@ -680,7 +681,15 @@ function selectSize(el,sz){
   buyBtn.rel='noopener';
   buyBtn.classList.add('ready');
   buyTxt.textContent='continue to checkout — size '+sz;
+  // sold out in this size → a back-in-stock box for this exact size (js/klaviyo.js)
+  (window.mmKQ=window.mmKQ||[]).push(function(K){
+    K.soldOut({id:+SIZE_URLS[sz].split('_').pop(),name:'the size '+sz,after:'.buy-note',hide:['#buyBtn','.buy-note']});
+  });
 }
+(window.mmKQ=window.mmKQ||[]).push(function(K){
+  K.track('Viewed Product',{ProductName:'The MM Jeans',ProductID:'196822',URL:location.href.split(/[?#]/)[0],
+    ImageURL:'https://maisonmaxine.world/mm-jeans-back-800.jpg',Categories:['Merch']});
+});
 </script>
 </body>
 </html>

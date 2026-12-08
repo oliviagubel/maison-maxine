@@ -2082,6 +2082,7 @@ html.age-ok .age-bar{display:none}
 }
 </style>
 <script src="/js/tracking.js" defer></script>
+<script src="/js/klaviyo.js" defer></script>
 
 
 <style>
@@ -3020,7 +3021,30 @@ function selectVariant(id) {
   // order several sets at once with the qty box (dtQtyMult, 1 on phones)
   qty = VARIANTS[id].min * (window.dtQtyMult || 1);
   syncAddBtn();
+  soldOutCheck(id);
 }
+
+// ═══ SOLD OUT → "tell me when it's back ♡" (js/klaviyo.js) ═══
+// checks vinoshipper's live stock for the picked option; if it can't be
+// bought, the buy buttons step aside for a back-in-stock email box
+const VS_IDS = { fourpack: 185926, case: 200144 };
+function soldOutCheck(id) {
+  (window.mmKQ = window.mmKQ || []).push(function (K) {
+    K.soldOut({
+      id: VS_IDS[id], min: VARIANTS[id].min,
+      name: id === 'case' ? 'the case' : 'the pair box set',
+      after: '.mmw-addrow', look: 'shop',
+      hide: ['.mmw-addrow', '.buy-row', '#mExpress', '.mmw-express', '#buybar', '#mmwProgress']
+    });
+  });
+}
+(window.mmKQ = window.mmKQ || []).push(function (K) {
+  K.track('Viewed Product', {
+    ProductName: 'Red Wine Spritz', ProductID: '185926', SKU: 'VS185926',
+    URL: 'https://maisonmaxine.world/shop.html', Price: 28,
+    ImageURL: 'https://maisonmaxine.world/' + PRODUCT_IMG, Categories: ['Wine']
+  });
+});
 
 // ═══ THE BUY BUTTONS ═══
 // every buy button says the price of the option that is picked; phones say "Add to cart"

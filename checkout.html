@@ -73,6 +73,17 @@ select + .ok{right:38px}
 }
 .err svg{flex:none}
 .hint{font-size:14px;font-style:italic;color:var(--soft);margin-top:6px;line-height:1.5}
+/* "email me about new drops": a small tickable line under the email field.
+   never ticked for you */
+.optin{display:flex;align-items:flex-start;gap:10px;margin:12px 0 0;font-size:16px;font-style:italic;color:var(--ink);cursor:pointer;line-height:1.4}
+.optin input{
+  flex:none;width:20px;height:20px;padding:0;margin:1px 0 0;border:1.5px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;
+  display:grid;place-content:center;
+}
+.optin input::before{content:'\2661';font-size:15px;line-height:1;font-style:normal;color:#fff;transform:scale(0);transition:transform .15s ease}
+.optin input:checked{background:var(--deep);border-color:var(--deep)}
+.optin input:checked::before{transform:scale(1)}
+.optin small{display:block;font-size:13px;color:var(--soft)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 
 /* address suggestions under the address field */
@@ -203,7 +214,9 @@ select + .ok{right:38px}
       <div class="f" id="f-first"><label for="first">first name</label><div class="box"><input id="first" autocomplete="given-name" required></div></div>
       <div class="f" id="f-last"><label for="last">last name</label><div class="box"><input id="last" autocomplete="family-name" required></div></div>
     </div>
-    <div class="f" id="f-email"><label for="email">email</label><div class="box"><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required></div></div>
+    <div class="f" id="f-email"><label for="email">email</label><div class="box"><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required></div>
+      <label class="optin"><input type="checkbox" id="optin"><span>email me about new drops<small>a little note when something new is pouring. unsubscribe anytime.</small></span></label>
+    </div>
     <div class="f" id="f-phone"><label for="phone">phone</label><div class="box"><input id="phone" type="tel" autocomplete="tel" required></div><div class="hint">for ups delivery only</div></div>
   </div>
 
@@ -792,6 +805,12 @@ async function submitPayment(token){
     });
     const d = await res.json();
     if (res.ok && d.ok){
+      // "email me about new drops": only if they ticked it, and only now that
+      // the birthday check and the paid order have both gone through. it
+      // finishes in the background and can't hold up the redirect.
+      if ($('optin').checked) (window.mmKQ = window.mmKQ || []).push(function (K) {
+        K.subscribe(v('email'), 'checkout', { first: v('first'), last: v('last') });
+      });
       // the confirmation page reports the purchase; this is what it reports
       const fallback = { value: (quote.cents.subtotal - (quote.cents.discount || 0)) / 100, num_items: boxesInCart(),
                          content_ids: items().map(i => String(i.productId)) };
@@ -878,11 +897,38 @@ if (!renderOrder()){
 } else {
   T('CheckoutView', false, { value: subtotalCents() / 100, currency: 'USD', num_items: boxesInCart() });
 }
+
+/* klaviyo (js/klaviyo.js): the cart they started checking out with, tied to
+   them once a real email is in the box. that's tracking, not a sign-up: only
+   the "email me about new drops" tick ever subscribes anyone. */
+(function(){
+  let told = false, who = '';
+  function startedCheckout(){
+    const list = items(), e = v('email').toLowerCase();
+    if (!list.length || !/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(e) || e === who) return;
+    who = e;
+    (window.mmKQ = window.mmKQ || []).push(function (K) {
+      K.identify(e);
+      if (told) return;
+      told = true;
+      K.track('Started Checkout', {
+        $value: subtotalCents() / 100,
+        ItemNames: list.map(i => i.name),
+        CheckoutURL: 'https://maisonmaxine.world/shop.html',
+        Items: list.map(i => ({ ProductID: String(i.productId), ProductName: i.name, Quantity: i.quantity,
+                                ItemPrice: i.unitPriceCents / 100, RowTotal: i.unitPriceCents * i.quantity / 100 }))
+      });
+    });
+  }
+  $('email').addEventListener('change', startedCheckout);
+  $('email').addEventListener('blur', startedCheckout);
+})();
 renderTotals();
 renderCodeHint();
 syncGo();
 setupCard();
 </script>
 <script src="/js/tracking.js" defer></script>
+<script src="/js/klaviyo.js" defer></script>
 </body>
 </html>

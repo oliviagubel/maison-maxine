@@ -387,6 +387,7 @@ body::before{
 }
 </style>
 <script src="/js/tracking.js" defer></script>
+<script src="/js/klaviyo.js" defer></script>
 <link rel="stylesheet" href="css/square.css">
 <link rel="stylesheet" href="css/wordmark-1999.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" media="(min-width:769px)">
@@ -641,6 +642,14 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')step(1);
 });
 
+/* ═══ SOLD OUT → "tell me when it's back ♡" (js/klaviyo.js) ═══
+   one of one: once vinoshipper has none left, the checkout button steps
+   aside for a back-in-stock email box */
+(window.mmKQ = window.mmKQ || []).push(function (K) {
+  K.track('Viewed Product', { ProductName: 'The Hoodie Set', ProductID: '196824', URL: location.href.split(/[?#]/)[0],
+    ImageURL: 'https://maisonmaxine.world/mm-hoodie-set-800.jpg', Categories: ['Merch'] });
+  K.soldOut({ id: 196824, name: 'the hoodie set', after: '.buy-note', hide: ['#buyBtn', '.buy-note'] });
+});
 </script>
 </body>
 </html>

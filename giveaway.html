@@ -69,6 +69,7 @@ button[disabled]{opacity:.65;cursor:default}
 .done[hidden],form[hidden]{display:none}
 </style>
 <script src="/js/tracking.js" defer></script>
+<script src="/js/klaviyo.js" defer></script>
 </head>
 <body>
 <main>
@@ -201,6 +202,12 @@ button[disabled]{opacity:.65;cursor:default}
       // the entry is saved: tell meta (only now), and show the thank-you
       // a repeat entry (same email) isn't a new lead
       if (!(res.d && res.d.duplicate)) (window.mmQ = window.mmQ || []).push(['Lead', true, {content_name: 'Girls Night Giveaway'}, {eventID: eventId}]);
+      // they ticked "I agree to receive Maison Maxine emails" and the server
+      // accepted the entry (21+ box included), so they join the Klaviyo email
+      // list too. repeats are sent again: same person to klaviyo. background
+      // only, never in the way of the thank-you.
+      var who = { email: f.email.value.trim(), first: f.firstName.value.trim() };
+      (window.mmKQ = window.mmKQ || []).push(function (K) { K.subscribe(who.email, 'giveaway', { first: who.first }); });
       form.hidden = true;
       var done = document.getElementById('done');
       done.hidden = false;
