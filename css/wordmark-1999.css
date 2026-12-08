@@ -68,3 +68,14 @@
     -webkit-text-fill-color:CanvasText;background:none;filter:none;
   }
 }
+
+/* ═══ DEC 7: THE WORDMARK IS NOW THE LOGO IMAGE ═══
+   sidebar and phone header show logo-dec7 instead of typed lettering;
+   the image carries its own outline and shadow, so none of the text
+   effects above apply to it. */
+.sidebar-logo:has(> .mm-logo),
+.mobile-header .logo:has(> .mm-logo){
+  filter:none;background:none;padding:0;line-height:0;
+  -webkit-text-fill-color:currentColor;
+}
+/* (the image sizes sit on the <img> tags: this file only loads on computers on some pages) */
