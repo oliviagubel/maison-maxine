@@ -1,7 +1,7 @@
-/* ═══ THE SURFBOARD LOGO, COMPUTERS ONLY ═══
+/* ═══ THE LOGO, COMPUTERS ONLY ═══
    the big header wordmark on shop, home, sustainability and compassion:
-   logo-board (lime "maisonmaxine.world" on the pink watercolor board),
-   1600×291, transparent. it sits straight on the illustration background:
+   logo-dec7 (the pink "maison maxine" with heart-dotted i's, dec 7),
+   1600×856, transparent. it sits straight on the illustration background:
    no box, border, shadow, glow or filter. a 2px lift on hover, a visible
    ring on keyboard focus.
 
@@ -22,7 +22,7 @@
   }
   .mm-board img{
     display:block;
-    width:720px;
+    width:88px;
     max-width:100%;
     height:auto;
   }
