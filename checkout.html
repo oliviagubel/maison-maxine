@@ -416,11 +416,14 @@ fetch(API + '/catalog', { method:'POST', headers:{'Content-Type':'application/js
    a field is checked when the shopper leaves it, never while they type. once
    it has been checked, fixing it clears the error straight away. */
 const v = id => $(id).value.trim();
+// vinoshipper takes a us phone as bare digits only: '(212) 555-1234', '+1 ...'
+// and anything not 10 digits fail its shipping check with a 400
+const usPhone = t => { const d = String(t || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
 const CHECKS = {
   first:   () => v('first') ? '' : 'add your first name',
   last:    () => v('last') ? '' : 'add your last name',
   email:   () => /^\S+@\S+\.\S{2,}$/.test(v('email')) ? '' : (v('email') ? 'that email looks incomplete' : 'add your email'),
-  phone:   () => v('phone').replace(/\D/g,'').length >= 10 ? '' : 'add a 10 digit phone number',
+  phone:   () => usPhone(v('phone')).length === 10 ? '' : 'add a 10 digit phone number',
   street1: () => v('street1') ? '' : 'add your street address',
   city:    () => v('city') ? '' : 'add your city',
   state:   () => v('state') ? '' : (stateMiss ? 'we cannot ship to ' + stateMiss + ' yet' : 'pick your state'),
@@ -576,8 +579,7 @@ function shipTo(){
     stateCode: $('state').value,
     postalCode:v('zip'),
     country:   'US',
-    // vinoshipper refuses '(212) 555-1234' or '+1 ...': bare 10 digits only
-    phone:     { number: (d => d.length === 11 && d[0] === '1' ? d.slice(1) : d)(v('phone').replace(/\D/g, '')) }
+    phone:     { number: usPhone(v('phone')) }
   };
 }
 function addressReady(){
@@ -619,10 +621,12 @@ function renderCodeHint(){
   else $('codeHint').textContent = 'we do not recognise that code. check the spelling with whoever sent it.';
 }
 
-/* the server will not price an order without an address and a 21+ birthday */
+/* the server will not price an order without an address, a 21+ birthday, an
+   email and a 10 digit phone: vinoshipper's shipping check answers 400 without
+   the last two, which used to show as 'we could not check shipping rules' */
 async function getQuote(){
   if (quoting) return;
-  if (!items().length || !addressReady() || !isOfAge(dob())) { quote=null; renderTotals(); renderCodeHint(); syncGo(); return; }
+  if (!items().length || !addressReady() || !isOfAge(dob()) || CHECKS.email() || CHECKS.phone()) { quote=null; renderTotals(); renderCodeHint(); syncGo(); return; }
   quoting = true; syncGo();
   try{
     const res = await fetch(API + '/quote', {

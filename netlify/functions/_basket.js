@@ -43,6 +43,11 @@ async function priceBasket({ customer, shipToAddress, items, creatorCode }) {
     return fail(400, { error: 'a shipping state and postal code are needed' });
   }
   cleanPhones(shipToAddress, customer && customer.address);
+  // without these vinoshipper's compliance check answers a bare 400; say what is missing instead
+  if (!customer || !/\S+@\S+\.\S+/.test(customer.email || '')) return fail(400, { error: 'add your email', step: 'email' });
+  if (!shipToAddress.phone || usPhone(shipToAddress.phone.number).length !== 10) {
+    return fail(400, { error: 'add a 10 digit us phone number for ups delivery', step: 'phone' });
+  }
   if (!isOfAge(customer && customer.dateOfBirth)) {
     return fail(403, { error: 'you must be 21 or older to order' });
   }

@@ -144,6 +144,15 @@ html body.has-xpay #main .m-express{
   padding:0 16px;
   min-height:54px;
   background:var(--neutral);
+  position:relative;
+  cursor:pointer;
+}
+/* the whole row is the wallet button: a tap on "Express checkout" or anywhere
+   in the bar lands on the button itself, not only on the apple pay logo */
+html body #main .m-express .xpay-btn::after{
+  content:'';
+  position:absolute;
+  inset:0;
 }
 html body #main .m-express .xpay-btn{
   flex:none !important;

@@ -3751,6 +3751,10 @@ function updateStampCounter(){
       busy = false;
       return say('your wallet did not share an email and full address, so nothing was charged. tap ' + BUY_WORD + ' to check out instead.', 'error');
     }
+    if (ship.phone.number.length !== 10) {          // vinoshipper needs a 10 digit us phone for ups
+      busy = false;
+      return say('your wallet did not share a 10 digit us phone number, which ups needs, so nothing was charged. tap ' + BUY_WORD + ' to check out instead.', 'error');
+    }
     const customer = { firstName: ship.firstName, lastName: ship.lastName, fullName: (ship.firstName + ' ' + ship.lastName).trim(),
                        email, wholesale: false, dateOfBirth: dob, address: ship };
     const items = [{ productId: PRODUCT_IDS[selectedVariant], quantity: qty }];
