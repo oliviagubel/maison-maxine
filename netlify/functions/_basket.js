@@ -22,11 +22,27 @@ const KINDS = {
 
 function fail(status, body) { return { ok: false, status, body }; }
 
+/* vinoshipper answers 400 to any phone that is not plain digits: "+1 (212)
+   555-1234" from apple pay, or "(212) 555-1234" from ios autofill, fails the
+   compliance check and with it every order (december 2026). send the bare
+   10-digit us number. changed in place so /pay's order carries it too. */
+function usPhone(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '1') d = d.slice(1);
+  return d;
+}
+function cleanPhones(...addrs) {
+  for (const a of addrs) {
+    if (a && a.phone) a.phone = Object.assign({}, a.phone, { number: usPhone(a.phone.number) });
+  }
+}
+
 async function priceBasket({ customer, shipToAddress, items, creatorCode }) {
   if (!Array.isArray(items) || !items.length) return fail(400, { error: 'no items' });
   if (!shipToAddress || !shipToAddress.stateCode || !shipToAddress.postalCode) {
     return fail(400, { error: 'a shipping state and postal code are needed' });
   }
+  cleanPhones(shipToAddress, customer && customer.address);
   if (!isOfAge(customer && customer.dateOfBirth)) {
     return fail(403, { error: 'you must be 21 or older to order' });
   }
