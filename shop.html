@@ -2123,6 +2123,7 @@ html.age-ok .age-bar{display:none}
 .xp-dob:focus{outline:2px solid #34212b;outline-offset:1px}
 .xp-msg{min-height:20px;margin:8px 0 10px;font-size:14px;line-height:1.4}
 .xp-msg.is-error{color:#a3324f}
+.xp-msg a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .xp-msg.is-busy{color:#34212b}
 .xp-apple,.xp-google{display:block;width:100%;height:52px;border:none;border-radius:12px;cursor:pointer}
 .xp-apple[hidden],.xp-google[hidden]{display:none}
@@ -3692,6 +3693,17 @@ function updateStampCounter(){
     say('');
   });
   function say(text, kind) { msgEl.textContent = text; msgEl.className = 'xp-msg' + (kind ? ' is-' + kind : ''); }
+  // our checkout itself is down (not a refusal): point them at the same spritz on vinoshipper
+  const VS_PAGES = { fourpack: 'https://vinoshipper.com/shop/maison_maxine/red_wine_spritzer_185926',
+                     case: 'https://vinoshipper.com/shop/maison_maxine/24_pack_of_spritzes_200144' };
+  function sayDown(text) {
+    say(text, 'error');
+    const a = document.createElement('a');
+    a.href = VS_PAGES[selectedVariant] || 'https://vinoshipper.com/shop/maison_maxine';
+    a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'order the same spritz on vinoshipper';
+    msgEl.append(' you can also ', a, '.');
+    T('CheckoutFallbackShown', false, {});
+  }
 
   /* ── the sheet ── */
   function openSheet() {
@@ -3763,6 +3775,7 @@ function updateStampCounter(){
     const post = (path, body) => fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(res => res.json().then(d => ({ res, d })));
     say('placing your order...', 'busy');
+    let stage = 'quote';   // until /pay is called nothing can have been charged
     try {
       // 1. price it with the real address; nothing is charged if this says no
       const q = await post('/quote', { customer, shipToAddress: ship, items, creatorCode });
@@ -3770,9 +3783,10 @@ function updateStampCounter(){
         const why = q.res.ok ? (q.d.problems || []).join(' ') : (q.d.error || 'we could not price that order');
         T('CheckoutBlocked', false, { reason: String(why).slice(0, 100), step: q.res.ok ? 'compliance' : (q.d.step || 'quote') });
         busy = false;
-        return say(why + ' you have not been charged.', 'error');
+        return q.res.status >= 500 ? sayDown(why.replace(/[\s.,]*$/, '.') + ' you have not been charged.') : say(why + ' you have not been charged.', 'error');
       }
       // 2. charge and place the order
+      stage = 'pay';
       const key = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
       const p = await post('/pay', { customer, shipToAddress: ship, items, creatorCode, sourceId: r.token,
                                      idempotencyKey: key, expectedTotalCents: q.d.cents.total, browser: browserInfo() });
@@ -3789,7 +3803,9 @@ function updateStampCounter(){
     } catch (e) {
       T('PaymentFailed', false, { reason: 'network' });
       busy = false;
-      say('we could not reach checkout. please try again.', 'error');
+      // after /pay is called a charge may have gone through, so no second way to order then
+      if (stage === 'quote') sayDown('we could not reach checkout. you have not been charged.');
+      else say('we could not reach checkout. please try again.', 'error');
     }
   }
 

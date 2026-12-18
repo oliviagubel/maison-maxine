@@ -161,6 +161,7 @@ select + .ok{right:38px}
   padding:16px;margin-bottom:16px;font-size:16px;font-weight:600;line-height:1.5;color:var(--ink);
 }
 .msg svg{flex:none;margin-top:3px}
+.msg a{color:var(--deep);text-decoration:underline;text-underline-offset:3px}
 .back{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:8px;font-size:15px;font-style:italic;color:var(--deep)}
 /* golden hour photo: a short strip under the wordmark on phones, a tall
    photo held beside the form on wide screens */
@@ -302,6 +303,20 @@ function show(t){
   if (t) m.lastChild.textContent = t;
   m.hidden = !t;
   if (t) m.scrollIntoView({block:'center',behavior:'smooth'});
+}
+/* when our checkout itself is down (the api errors or can't be reached, not a
+   refused state or a missing field), the sale still has somewhere to go: the
+   same spritz in maison maxine's own vinoshipper shop */
+const VS_SHOP = 'https://vinoshipper.com/shop/maison_maxine';
+const VS_PAGES = { fourpack: VS_SHOP + '/red_wine_spritzer_185926', case: VS_SHOP + '/24_pack_of_spritzes_200144' };
+function showDown(t){
+  show(t.replace(/[\s.,]*$/, '.'));
+  const kinds = items().map(i => i.kind), a = document.createElement('a');
+  a.href = kinds.length === 1 ? VS_PAGES[kinds[0]] : VS_SHOP;
+  a.target = '_blank'; a.rel = 'noopener';
+  a.textContent = 'order the same spritz on vinoshipper';
+  $('msg').lastChild.append(' you can also ', a, '.');
+  T('CheckoutFallbackShown', false, {});
 }
 
 /* ═══ CART ═══ */
@@ -634,11 +649,11 @@ async function getQuote(){
       body: JSON.stringify({ customer: customer(), shipToAddress: shipTo(), items: items(), creatorCode: v('code') })
     });
     const d = await res.json();
-    if (!res.ok){ quote=null; show(d.error || 'we could not price that order'); T('CheckoutBlocked', false, { reason: String(d.error || 'quote failed').slice(0,100), step: d.step || null }); }
+    if (!res.ok){ quote=null; (res.status >= 500 ? showDown : show)(d.error || 'we could not price that order'); T('CheckoutBlocked', false, { reason: String(d.error || 'quote failed').slice(0,100), step: d.step || null }); }
     else if (d.compliant === false){ quote=null; show((d.problems||[]).join(' ')); T('CheckoutBlocked', false, { reason: (d.problems||[]).join(' ').slice(0,100), step: 'compliance' }); }
     else { quote = d; show(''); T('CheckoutPriced', false, { value: d.cents.total / 100, currency: 'USD' }); }
   }catch(e){
-    quote=null; show('we could not reach checkout. please try again.'); T('CheckoutBlocked', false, { reason: 'network', step: 'quote' });
+    quote=null; showDown('we could not reach checkout. please try again.'); T('CheckoutBlocked', false, { reason: 'network', step: 'quote' });
   }
   quoting = false; renderTotals(); renderCodeHint(); syncGo();
 }

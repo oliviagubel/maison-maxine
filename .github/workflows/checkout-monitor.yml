@@ -1,0 +1,158 @@
+# Can a customer order right now? Walks the order path short of paying,
+# with the checks written out below. When it fails, github emails the repo
+# owner, and the run's summary says in plain words what broke.
+#
+# Every 3 hours: each run asks vinoshipper's shipping-rules check about one
+# made-up buyer, so about 8 checks a day. Run it by hand from the Actions tab
+# ("Run workflow") after any change to checkout.
+name: checkout monitor
+
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/checkout-monitor.yml'
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: can a customer order?
+        run: |
+          python3 - <<'EOF'
+          """It walks the same path a real order takes, short of paying:
+            1. the shop and checkout pages are up and still point at the checkout api
+            2. the api runs, answers the shop's origin (cors), and the vinoshipper and
+               square keys work
+            3. the vinoshipper product feed still has both products, with prices
+            4. a sample order to new york, sent exactly as the shop sends it, gets a
+               real answer from vinoshipper's shipping-rules check
+
+          Step 4 is the one that broke in december 2026: vinoshipper started refusing
+          formatted phone numbers and every order failed with "we could not check
+          shipping rules". The sample buyer is made up, so vinoshipper answers that it
+          cannot verify their age: that answer proves the whole path works. Nothing is
+          ever charged or ordered.
+          """
+
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.request
+
+          SITE = "https://maisonmaxine.world"
+          API = "https://himaisonmaxine.com/api"
+          FEED = "https://vinoshipper.com/api/v3/feeds/vs/5982/products"
+          PRODUCTS = {"185926": "Red Wine Spritz gift box", "200144": "24 pack"}
+
+          problems, notes = [], []
+
+
+          def fetch(url, body=None):
+              headers = {"Origin": SITE, "User-Agent": "maison-maxine-checkout-monitor"}
+              data = None
+              if body is not None:
+                  headers["Content-Type"] = "application/json"
+                  data = json.dumps(body).encode()
+              req = urllib.request.Request(url, data=data, headers=headers, method="POST" if body is not None else "GET")
+              try:
+                  with urllib.request.urlopen(req, timeout=45) as r:
+                      return r.status, dict(r.headers), r.read().decode("utf-8", "replace")
+              except urllib.error.HTTPError as e:
+                  return e.code, dict(e.headers), e.read().decode("utf-8", "replace")
+              except Exception as e:  # network, dns, timeout
+                  return None, {}, str(e)
+
+
+          def as_json(text):
+              try:
+                  return json.loads(text)
+              except Exception:
+                  return None
+
+
+          # 1. pages
+          for page in ("shop.html", "checkout.html"):
+              status, _, text = fetch(f"{SITE}/{page}")
+              if status != 200:
+                  problems.append(f"{page} is not loading (status {status}).")
+              elif API not in text:
+                  problems.append(f"{page} no longer points at the checkout api ({API}).")
+
+          # 2. api health, cors, keys
+          status, headers, text = fetch(f"{API}/health", {})
+          h = as_json(text) or {}
+          if status != 200 or not h.get("ok"):
+              problems.append(f"the checkout api is down: /health answered {status}: {text[:200]}")
+          else:
+              allow = {k.lower(): v for k, v in headers.items()}.get("access-control-allow-origin")
+              if allow not in (SITE, "*"):
+                  problems.append(f"the checkout api no longer accepts calls from {SITE} (cors header: {allow!r}).")
+              if not h.get("credentialsWork"):
+                  problems.append(f"the vinoshipper api key or secret stopped working (upstream {h.get('upstream')}).")
+              if not h.get("squareWorks"):
+                  problems.append(f"the square access token stopped working (upstream {h.get('squareUpstream')}).")
+              elif not h.get("squareLocationFound"):
+                  problems.append("square works but the location id does not belong to that account.")
+              if h.get("squareMode") != "production":
+                  problems.append(f"square is in {h.get('squareMode')} mode, so payments are not real.")
+
+          status, _, text = fetch(f"{API}/config", {})
+          if status != 200 or not (as_json(text) or {}).get("applicationId"):
+              problems.append(f"/config is not handing out square ids, so card and apple pay cannot load ({status}).")
+
+          # 3. product feed
+          status, _, text = fetch(FEED)
+          feed = as_json(text) or {}
+          by_id = {str(p.get("id")): p for p in feed.get("products", [])}
+          for pid, name in PRODUCTS.items():
+              p = by_id.get(pid)
+              if not p:
+                  problems.append(f"the {name} ({pid}) is missing from the vinoshipper feed, so it cannot be ordered.")
+              elif not p.get("price"):
+                  problems.append(f"the {name} ({pid}) has no price in the vinoshipper feed.")
+              elif (p.get("inventory") or 0) < 1:
+                  notes.append(f"the {name} ({pid}) shows no inventory on vinoshipper.")
+
+          # 4. a sample order, sent the way shop.html sends it
+          addr = {"firstName": "Monitor", "lastName": "Check", "street1": "350 5th Ave", "street2": "",
+                  "city": "New York", "stateCode": "NY", "postalCode": "10118", "country": "US",
+                  "phone": {"number": "2125550123"}}
+          order = {"customer": {"firstName": "Monitor", "lastName": "Check", "fullName": "Monitor Check",
+                                "email": "checkout-monitor@example.com", "wholesale": False,
+                                "dateOfBirth": {"month": 1, "day": 11, "year": 1990}, "address": addr},
+                   "shipToAddress": addr, "items": [{"productId": "185926", "quantity": 2}], "creatorCode": ""}
+          status, _, text = fetch(f"{API}/quote", order)
+          q = as_json(text) or {}
+          if status != 200 or not ("cents" in q or q.get("compliant") is False):
+              step = q.get("step") or "quote"
+              problems.append(f"a sample order cannot be priced: /quote answered {status} at the '{step}' step "
+                              f"(vinoshipper said {q.get('upstream')}): {q.get('error') or text[:200]}. "
+                              "this is what customers see as an error at checkout.")
+
+          # report
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          lines = ["## Checkout monitor", ""]
+          if problems:
+              lines += ["**Customers probably cannot order right now.**", ""] + [f"- {p}" for p in problems]
+          else:
+              lines += ["Checkout works: pages, api, keys, products and a sample quote all answered."]
+          if notes:
+              lines += ["", "Also:"] + [f"- {n}" for n in notes]
+          print("\n".join(lines))
+          if summary:
+              with open(summary, "a") as f:
+                  f.write("\n".join(lines) + "\n")
+          for n in notes:
+              print(f"::warning::{n}")
+          for p in problems:
+              print(f"::error::{p}")
+          sys.exit(1 if problems else 0)
+          EOF
