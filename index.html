@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="idx-11cfe590.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="enter/beach-poster-620.jpg" media="(max-width:768px)" fetchpriority="high">
-<link rel="preload" as="image" href="beach-spritz-poster.jpg" media="(min-width:769px)" fetchpriority="high">
+<link rel="preload" as="image" href="enter/beach-can-620.jpg" media="(max-width:768px)" fetchpriority="high">
+<link rel="preload" as="image" href="enter/beach-can-760.jpg" media="(min-width:769px)" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=IM+Fell+English:ital@1&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'Klickclack Swash';src:url('KlickclackSwash-MM.otf') format('opentype');font-display:swap}
@@ -57,7 +57,7 @@ body::after{content:'';position:fixed;inset:0;background:rgba(255,255,255,.5);po
 .collage-item{transition:transform .4s ease, filter .4s ease}
 @media (hover:hover){.collage-item:hover{transform:scale(1.05) rotate(0deg) !important;filter:brightness(1.05);z-index:30 !important}}
 #pile{position:absolute;width:660px;height:640px;top:50%;left:50%;transform:translate(-50%,-50%) scale(1.035);z-index:1}
-.poster{position:absolute;width:440px;top:-6px;left:40px;transform:rotate(-2deg);z-index:18;background:#fff;padding:6px;box-shadow:3px 5px 14px rgba(0,0,0,.18)}
+.poster{position:absolute;width:300px;top:-6px;left:130px;transform:rotate(-2deg);z-index:18;background:#fff;padding:6px;box-shadow:3px 5px 14px rgba(0,0,0,.18)}
 .poster img{display:block;width:100%;height:auto}
 
 /* ═══ THE MARQUEE (css, not the <marquee> tag) ═══ */
@@ -152,7 +152,7 @@ body.lift .curtain,body.lift .backdrop,body.lift::after{transform:translateY(-11
   body.lift #pile{transform:translateY(-118vh) !important}
   #pile > *:not(.poster):not(#enter):not(.m-keep){display:none !important}
   .curtain-left,.curtain-right{width:30%;background-size:300% 130%}
-  .poster{width:min(78vw,320px);left:50%;top:calc(34px + env(safe-area-inset-top));transform:translateX(-52%) rotate(-2deg)}
+  .poster{width:min(62vw,260px);left:50%;top:calc(34px + env(safe-area-inset-top));transform:translateX(-52%) rotate(-2deg)}
   #enter{bottom:calc(70px + env(safe-area-inset-bottom))}
   .m-keep{position:fixed !important;z-index:5 !important;transform:none}
   .m-tennis{width:64px !important;left:6px !important;top:calc(36px + 40vw) !important;bottom:auto !important}
@@ -163,7 +163,7 @@ body.lift .curtain,body.lift .backdrop,body.lift::after{transform:translateY(-11
   .badge{display:none}
 }
 @media (max-width:768px) and (max-height:700px){
-  .poster{width:min(64vw,260px)}
+  .poster{width:min(50vw,210px)}
 }
 
 /* ═══ STILL: no marquee, no spinning, no sparkles, no loading flash ═══ */
@@ -279,13 +279,13 @@ body.lift .curtain,body.lift .backdrop,body.lift::after{transform:translateY(-11
   </div>
 
 
-  <!-- KEPT: the keaton beach poster -->
+  <!-- the beach photo: laughing with a can by the waves -->
   <div class="poster collage-item">
     <div class="pin pp"></div>
     <picture>
-      <source media="(max-width:768px)" srcset="enter/beach-poster-620.jpg">
-      <img src="beach-spritz-poster.jpg" width="900" height="675" fetchpriority="high"
-           alt="Keaton drinking a Maison Maxine can at the beach. Hit the beach with your board, your girls, and the season's hottest spritz.">
+      <source media="(max-width:768px)" srcset="enter/beach-can-620.jpg">
+      <img src="enter/beach-can-760.jpg" width="760" height="1043" fetchpriority="high"
+           alt="Laughing on the beach by the waves, holding up a can of Maison Maxine.">
     </picture>
   </div>
 
