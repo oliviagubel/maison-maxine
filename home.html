@@ -105,10 +105,10 @@ body::before{
   opacity:0;
 }
 @keyframes sparkle-fall{
-  0%{opacity:0;transform:translateX(0) rotate(0deg)}
+  0%{opacity:0;transform:translate(0,0) rotate(0deg)}
   10%{opacity:1}
   90%{opacity:.6}
-  100%{opacity:0;transform:translateX(var(--drift)) rotate(360deg);top:100vh}
+  100%{opacity:0;transform:translate(var(--drift),calc(100vh + 20px)) rotate(360deg)}
 }
 
 
@@ -1148,7 +1148,7 @@ html body .aim-btn{
   <!-- BANNER -->
   <div class="banner">
     <!-- one h1: the gem on phones, the surfboard logo on computers -->
-    <h1 class="home-oval"><img src="maisonmaxinegem.png" class="banner-gem" alt="Maison Maxine"><a class="mm-board" href="home.html"><picture><source media="(max-width:768px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><source type="image/webp" srcset="logo-label-stacked-400.webp 400w, logo-label-stacked-790.webp 790w" sizes="(max-width:768px) calc(100vw - 32px), 150px"><img src="logo-label-stacked-790.png" srcset="logo-label-stacked-400.png 400w, logo-label-stacked-790.png 790w" sizes="(max-width:768px) calc(100vw - 32px), 150px" width="790" height="394" alt="Maison Maxine" fetchpriority="high"></picture></a></h1>
+    <h1 class="home-oval"><img src="maisonmaxinegem.webp" class="banner-gem" alt="Maison Maxine"><a class="mm-board" href="home.html"><picture><source media="(max-width:768px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><source type="image/webp" srcset="logo-label-stacked-400.webp 400w, logo-label-stacked-790.webp 790w" sizes="(max-width:768px) calc(100vw - 32px), 150px"><img src="logo-label-stacked-790.png" srcset="logo-label-stacked-400.png 400w, logo-label-stacked-790.png 790w" sizes="(max-width:768px) calc(100vw - 32px), 150px" width="790" height="394" alt="Maison Maxine" fetchpriority="high"></picture></a></h1>
     <div class="tagline">reimagining red wine for the modern day muse ✦</div>
     <div class="season-stamp dt-only">Fall 2026</div>
     <div class="divider"><span class="twinkle">✦</span><span class="twinkle">✦</span><span class="twinkle">✦</span></div>

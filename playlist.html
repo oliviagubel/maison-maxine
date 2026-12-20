@@ -66,10 +66,10 @@ body::before{
   opacity:0;
 }
 @keyframes sparkle-fall{
-  0%{opacity:0;transform:translateX(0) rotate(0deg)}
+  0%{opacity:0;transform:translate(0,0) rotate(0deg)}
   10%{opacity:1}
   90%{opacity:.6}
-  100%{opacity:0;transform:translateX(var(--drift)) rotate(360deg);top:100vh}
+  100%{opacity:0;transform:translate(var(--drift),calc(100vh + 20px)) rotate(360deg)}
 }
 
 

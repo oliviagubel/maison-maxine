@@ -66,10 +66,10 @@ body::before{
   opacity:0;
 }
 @keyframes sparkle-fall{
-  0%{opacity:0;transform:translateX(0) rotate(0deg)}
+  0%{opacity:0;transform:translate(0,0) rotate(0deg)}
   10%{opacity:1}
   90%{opacity:.6}
-  100%{opacity:0;transform:translateX(var(--drift)) rotate(360deg);top:100vh}
+  100%{opacity:0;transform:translate(var(--drift),calc(100vh + 20px)) rotate(360deg)}
 }
 
 
@@ -813,21 +813,21 @@ body::before{
 
     <!-- RESULTS -->
     <div class="quiz-result" id="result-A">
-      <img src="kendalsmiling.png" alt="the beach picnic girl" class="result-image">
+      <img src="kendalsmiling.webp" alt="the beach picnic girl" class="result-image" loading="lazy">
       <div class="result-title">the beach picnic girl</div>
       <div class="result-desc">you're the one who brings the good wine, the fancy cheese, and the playlist that makes everyone say 'who made this?' you live for golden hour and you've never met a sunset you didn't photograph.</div>
       <button class="retake-btn" onclick="retake()">retake quiz ✦</button>
     </div>
 
     <div class="quiz-result" id="result-B">
-      <img src="ameliawalking.png" alt="the backyard barefoot poet" class="result-image">
+      <img src="ameliawalking.webp" alt="the backyard barefoot poet" class="result-image" loading="lazy">
       <div class="result-title">the backyard barefoot poet</div>
       <div class="result-desc">you journal in the morning, garden in the afternoon, and pour yourself something nice by evening. you own more linen than anyone you know and you're completely fine with that.</div>
       <button class="retake-btn" onclick="retake()">retake quiz ✦</button>
     </div>
 
     <div class="quiz-result" id="result-C">
-      <img src="handholdingcan.png" alt="the editorial muse" class="result-image">
+      <img src="handholdingcan.webp" alt="the editorial muse" class="result-image" loading="lazy">
       <div class="result-title">the editorial muse</div>
       <div class="result-desc">effortlessly chic and a little intimidating in the best way. you're the friend everyone wants to get ready with. you make even a tuesday feel like a main character moment.</div>
       <button class="retake-btn" onclick="retake()">retake quiz ✦</button>
